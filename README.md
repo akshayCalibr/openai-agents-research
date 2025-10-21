@@ -71,7 +71,7 @@ pip install uv
 ### 2. Clone and Setup Project
 
 ```bash
-git clone https://github.com/ahmad2b/openai-agents-streaming-api.git
+git clone https://github.com/akshayCalibr/openai-agents-research.git
 cd openai-agents-streaming-api
 
 # Create virtual environment with correct Python version
