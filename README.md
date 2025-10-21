@@ -2,6 +2,8 @@
 
 A FastAPI-based backend demonstrating the OpenAI Agents SDK with streaming endpoints for multiple AI agents. This project features dedicated routers per agent with real-time streaming events including agent updates, raw responses, and run items, plus **persistent conversation memory** for multi-turn interactions.
 
+**GitHub Repository**: [https://github.com/ahmad2b/openai-agents-streaming-api](https://github.com/ahmad2b/openai-agents-streaming-api)
+
 ## Architecture
 
 This project is structured with separate packages for each agent:
@@ -34,6 +36,7 @@ Each agent package can be imported and used independently, making the system mod
 - 🧩 **Modular architecture** - each agent as separate package
 - 📚 **Auto-generated OpenAPI docs** at `/docs`
 - 🔧 **Development-ready** with hot reload and comprehensive logging
+- 🔬 **Deep Research Agent** - Advanced multi-agent research system with hierarchical coordination
 
 ### 🆕 Session Memory & Conversation Persistence
 
@@ -51,7 +54,31 @@ Each agent package can be imported and used independently, making the system mod
 ## Prerequisites
 
 - **[uv](https://github.com/astral-sh/uv)** - Fast Python package manager
-- **OpenAI API Key** - Set in environment variables
+- **OpenAI API Key** - Required for all agents (see setup below)
+
+## Getting Your OpenAI API Key
+
+### Step 1: Create an OpenAI Account
+
+1. Visit [https://platform.openai.com/signup](https://platform.openai.com/signup)
+2. Sign up with your email or Google/Microsoft account
+3. Verify your email address
+
+### Step 2: Generate Your API Key
+
+1. Navigate to [https://platform.openai.com/api-keys](https://platform.openai.com/api-keys)
+2. Click **"Create new secret key"**
+3. Give your key a name (e.g., "OpenAI Agents API")
+4. **Important**: Copy the key immediately - you won't be able to see it again!
+5. Store it securely (you'll add it to `.env` in the next section)
+
+### Step 3: Add Billing Information (Required)
+
+- OpenAI requires billing information to use the API
+- Visit [https://platform.openai.com/account/billing/overview](https://platform.openai.com/account/billing/overview)
+- Add a payment method and set usage limits
+
+**Reference Documentation**: [OpenAI API Keys Documentation](https://platform.openai.com/docs/api-reference/authentication)
 
 ## Installation & Setup
 
@@ -105,6 +132,8 @@ LOG_LEVEL=INFO
 # Optional: Custom port (default is 8000)
 PORT=8000
 ```
+
+**⚠️ Security Note**: Never commit your `.env` file to version control. The `.gitignore` file already includes this exclusion.
 
 ## Running the Application
 
@@ -169,6 +198,35 @@ DELETE /chat/session/{session_id}  # Clear conversation history
 POST /research          # Full research pipeline
 ```
 
+#### Deep Research Agent (`/deep-research/*`)
+```bash
+POST /deep-research/run      # Synchronous comprehensive research
+POST /deep-research/stream   # Real-time streaming research
+GET  /deep-research/info     # Agent information & capabilities
+GET  /deep-research/session/{session_id}  # Get research history
+DELETE /deep-research/session/{session_id}  # Clear research session
+```
+
+### Deep Research Agent Features
+
+The Deep Research Agent is an advanced multi-agent system designed for comprehensive research tasks:
+
+**Capabilities:**
+- **Hierarchical Agent System**: Coordinator, Planner, Searcher, Analyzer, Synthesizer, and Writer agents
+- **Multi-stage Research Pipeline**: Planning → Search → Analysis → Synthesis → Writing
+- **Intelligent Source Management**: Automatic relevance scoring and source verification
+- **Citation Tracking**: All claims are properly cited with source attribution
+- **Quality Assurance**: Built-in validation and fact-checking
+- **Streaming Support**: Real-time progress updates during research
+
+**Use Cases:**
+- Academic research papers
+- Market analysis reports
+- Technical documentation
+- Competitive intelligence
+- Literature reviews
+- Policy analysis
+
 ### Example Usage
 
 #### Basic Usage (No Memory)
@@ -196,6 +254,26 @@ curl -X POST "http://127.0.0.1:8000/chat/stream" \
   -H "Content-Type: application/json" \
   -d '{"input": "Give me some programming tips for my field", "session_id": "user_sarah_123"}' \
   --no-buffer
+```
+
+#### Deep Research Agent Usage
+```bash
+# Run comprehensive research (synchronous)
+curl -X POST "http://127.0.0.1:8000/deep-research/run" \
+  -H "Content-Type: application/json" \
+  -d '{"input": "Analyze the impact of AI on healthcare in 2024", "session_id": "research_001"}'
+
+# Stream research progress in real-time
+curl -X POST "http://127.0.0.1:8000/deep-research/stream" \
+  -H "Content-Type: application/json" \
+  -d '{"input": "Compare renewable energy policies across G7 countries", "session_id": "research_002"}' \
+  --no-buffer
+
+# Get research history
+curl -X GET "http://127.0.0.1:8000/deep-research/session/research_001"
+
+# Check agent capabilities
+curl -X GET "http://127.0.0.1:8000/deep-research/info"
 ```
 
 #### Session Management
@@ -302,6 +380,12 @@ from src.research_bot.manager import ResearchManager
 
 manager = ResearchManager()
 report = await manager.run("AI trends 2024")
+
+# Using the deep research agent
+from src.deep_research_agent.orchestrator import DeepResearchOrchestrator
+
+orchestrator = DeepResearchOrchestrator()
+result = await orchestrator.conduct_research("Climate change mitigation strategies")
 ```
 
 ## Project Structure Details
@@ -343,6 +427,8 @@ To add a new agent **with automatic session support**:
 3. **Port Conflicts**: Change the port in the uvicorn command if 8000 is occupied
 4. **Python Version**: Ensure Python 3.13+ is installed and selected
 5. **Session Memory**: Set `ENABLE_SESSIONS=true` and restart server to enable conversation memory
+6. **API Key Invalid**: Verify your key at [https://platform.openai.com/api-keys](https://platform.openai.com/api-keys)
+7. **Rate Limits**: Check your usage at [https://platform.openai.com/usage](https://platform.openai.com/usage)
 
 ### Debug Mode
 
@@ -387,6 +473,12 @@ curl -X POST http://127.0.0.1:8000/chat/run \
 - **API testing tools** with session-based request history
 - **Interactive debugging assistants** with state persistence
 
+### 🔬 Research & Analysis
+- **Deep research reports** with comprehensive source analysis
+- **Market intelligence** with competitive analysis
+- **Academic literature reviews** with proper citations
+- **Policy analysis** with multi-source verification
+
 ## Contributing
 
 1. Follow the established package structure
@@ -396,6 +488,20 @@ curl -X POST http://127.0.0.1:8000/chat/run \
 5. Update documentation for new agents
 6. Test both sync and streaming endpoints with and without sessions
 
+## Resources
+
+- **GitHub Repository**: [https://github.com/ahmad2b/openai-agents-streaming-api](https://github.com/ahmad2b/openai-agents-streaming-api)
+- **OpenAI Platform**: [https://platform.openai.com](https://platform.openai.com)
+- **OpenAI API Docs**: [https://platform.openai.com/docs](https://platform.openai.com/docs)
+- **FastAPI Documentation**: [https://fastapi.tiangolo.com](https://fastapi.tiangolo.com)
+- **uv Package Manager**: [https://github.com/astral-sh/uv](https://github.com/astral-sh/uv)
+
+## License
+
+See the repository for license information.
+
 ---
 
 **Built with FastAPI, OpenAI Agents SDK (with SQLiteSession), and uv for modern Python development.**
+
+**Repository**: [https://github.com/ahmad2b/openai-agents-streaming-api](https://github.com/ahmad2b/openai-agents-streaming-api)
